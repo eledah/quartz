@@ -17,10 +17,12 @@ This plugin is a page type plugin that renders [JSON Canvas](https://jsoncanvas.
 
 This plugin accepts the following configuration options:
 
-- `enableInteraction`: Whether to enable pan and zoom interaction on the canvas. Default: `true{:ts}`.
+- `enableInteraction`: Whether embedded canvases (`![[board.canvas]]`) and popover previews can be panned and zoomed; `false` also hides their zoom buttons. A canvas page always can. One embed can differ with a word after `|`: `![[board.canvas|static]]` or `![[board.canvas|interactive]]` (Obsidian ignores it). Default: `true{:ts}`.
 - `initialZoom`: The initial zoom level when the canvas is first displayed. Default: `1{:ts}`.
 - `minZoom`: The minimum zoom level allowed when zooming out. Default: `0.1{:ts}`.
 - `maxZoom`: The maximum zoom level allowed when zooming in. Default: `5{:ts}`.
+- `wheelBehavior`: What the mouse wheel and two-finger trackpad scroll do. `"pan"` (default) moves the canvas, as in Obsidian (Shift + wheel: sideways); Ctrl/Cmd + wheel and pinching zoom. `"zoom"`: the wheel always zooms.
+- `textNodeMarkdown`: How text nodes are rendered. `"site"` (default): with the site's own Markdown plugins, like a note. `"basic"`: plain CommonMark + GFM, with wikilinks and links to notes still resolved.
 
 ### Canvas Frame
 
@@ -30,7 +32,7 @@ The canvas-page plugin provides its own `"canvas"` page frame via the [[layout#P
 - Provides a **togglable left sidebar** that slides in from the left edge. This is the only layout slot available — it renders the same components as the `left` sidebar on content pages (e.g., Explorer, Search, Page Title).
 - The sidebar toggle button (hamburger/close icon) is positioned in the top-left corner.
 - Canvas controls (zoom in, zoom out, reset) are positioned on the right side.
-- On mobile, the sidebar overlays the canvas rather than pushing it aside.
+- On larger screens, opening the sidebar narrows the canvas, which fits itself to the remaining space unless you moved it. On mobile, the sidebar overlays the canvas.
 
 Users can override this frame via `quartz.config.yaml` if needed:
 
@@ -43,7 +45,7 @@ layout:
 
 ### Features
 
-- **Text nodes**: Render Markdown content including headings, bold, italic, strikethrough, lists, links, and code blocks via [GFM](https://github.github.com/gfm/) support.
+- **Text nodes**: Rendered with the site's own Markdown plugins, like a note, as in Obsidian: wikilinks, callouts, [[Mermaid diagrams]], math, syntax highlighting and embedded notes (`![[Note#Section]]`). Tags in text nodes count as the canvas's tags, so they get tag pages.
 - **File nodes**: Link to other pages in your vault. Supports popover previews on hover.
 - **Link nodes**: Reference external URLs.
 - **Group nodes**: Visual grouping containers with optional labels and background colors.
@@ -56,4 +58,4 @@ layout:
 - Category: Page Type
 - Function name: `ExternalPlugin.CanvasPage()`.
 - Source: [`quartz-community/canvas-page`](https://github.com/quartz-community/canvas-page)
-- Install: `npx quartz plugin add github:quartz-community/canvas-page`
+- Install: `npx quartz plugin add @quartz-community/canvas-page` (included in the default configuration)

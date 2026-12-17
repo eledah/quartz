@@ -6,6 +6,9 @@ Quartz effectively turns your Markdown files and other resources into a bundle o
 
 However, if you'd like to publish your site to the world, you need a way to host it online. This guide will detail how to deploy with common hosting providers but any service that allows you to deploy static HTML should work as well.
 
+> [!tip] Only publishing notes?
+> If your repository holds just your notes (an Obsidian vault, a project's `docs/` folder) and not a copy of Quartz, the [[github-action|Quartz GitHub Action]] builds and deploys it to GitHub Pages without cloning Quartz. The rest of this page is for sites that are a copy of Quartz.
+
 > [!warning]
 > The rest of this guide assumes that you've already created your own GitHub repository for Quartz. If you haven't already, follow the [[installation#Setting Up Your GitHub Repository|GitHub repository setup]] section of the installation guide.
 
@@ -14,6 +17,9 @@ However, if you'd like to publish your site to the world, you need a way to host
 
 > [!tip] Keeping plugins in sync
 > All hosting examples below use `npx quartz plugin install` to install plugins from the lockfile. If contributors may add plugins to `quartz.config.yaml` without updating the lockfile, add `npx quartz plugin install --from-config` after `install` in your build command to install any missing plugins. See [[cli/plugin#install|plugin install]] for details.
+
+> [!note] Builds fail on broken plugins
+> Hosted builds run with the `CI` environment variable set, so a plugin that fails to load or needs a newer Quartz fails the deploy instead of publishing a site with a missing feature. Run `npx quartz plugin doctor` locally to find the cause, or set `QUARTZ_ALLOW_BROKEN_PLUGINS=1` / `QUARTZ_ALLOW_INCOMPATIBLE_PLUGINS=1` in the build environment to deploy anyway. See [[troubleshooting#Reading build output]].
 
 ## Cloudflare Pages
 
@@ -40,9 +46,12 @@ To add a custom domain, check out [Cloudflare's documentation](https://developer
 
 ## GitHub Pages
 
-In your local Quartz, create a new file `quartz/.github/workflows/deploy.yml`.
+> [!tip]
+> A repository with only your notes doesn't need the workflow below: use the [[github-action|Quartz GitHub Action]].
 
-```yaml title="quartz/.github/workflows/deploy.yml"
+In your local Quartz, create a new file `.github/workflows/deploy.yml` at the root of the repository.
+
+```yaml title=".github/workflows/deploy.yml"
 name: Deploy Quartz site to GitHub Pages
 
 on:
@@ -63,21 +72,21 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # Fetch all history for git info
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - name: Cache dependencies
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.npm
           key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
           restore-keys: |
             ${{ runner.os }}-node-
       - name: Cache Quartz plugins
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: .quartz/plugins
           key: ${{ runner.os }}-plugins-${{ hashFiles('quartz.lock.json') }}
@@ -90,7 +99,7 @@ jobs:
       - name: Build Quartz
         run: npx quartz build
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: public
 
@@ -103,7 +112,7 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 ```
 
 Then:
@@ -249,7 +258,7 @@ pages:
       - public
 ```
 
-When `.gitlab-ci.yaml` is committed, GitLab will build and deploy the website as a GitLab Page. You can find the url under `Deploy > Pages` in the sidebar.
+When `.gitlab-ci.yml` is committed, GitLab will build and deploy the website as a GitLab Page. You can find the url under `Deploy > Pages` in the sidebar.
 
 By default, the page is private and only visible when logged in to a GitLab account with access to the repository but can be opened in the settings under `Deploy` -> `Pages`.
 
@@ -299,7 +308,7 @@ Don't forget to activate brotli / gzip compression.
 
 ### Using Caddy
 
-Here's and example of how to do this with Caddy:
+Here's an example of how to do this with Caddy:
 
 ```caddy title="Caddyfile"
 example.com {
