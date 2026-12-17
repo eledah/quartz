@@ -39,6 +39,18 @@ configuration:
         tertiary: "#84a59d"
         highlight: rgba(143, 159, 169, 0.15)
         textHighlight: "#b3aa0288"
+  links:
+    markdownLinkResolution: shortest
+  fonts:
+    useThemeFonts: false
+    fontOrigin: googleFonts
+    body: Vazirmatn
+    header: Vazirmatn
+    interface: Vazirmatn
+    code: IBM Plex Mono
+  contentIndex:
+    enableSiteMap: true
+    enableRSS: true
 plugins:
   - source: "@quartz-community/created-modified-date"
     enabled: true
@@ -87,11 +99,6 @@ plugins:
       position: right
       priority: 30
       display: desktop-only
-  - source: "@quartz-community/crawl-links"
-    enabled: true
-    options:
-      markdownLinkResolution: shortest
-    order: 60
   - source: "@quartz-community/description"
     enabled: true
     order: 70
@@ -117,31 +124,15 @@ plugins:
   - source: "@quartz-community/roam"
     enabled: false
     order: 92
-  - source: "@quartz-community/quartz-fonts"
-    enabled: true
-    options:
-      useThemeFonts: false
-      fontOrigin: googleFonts
-      body: Vazirmatn
-      header: Vazirmatn
-      interface: Vazirmatn
-      code: IBM Plex Mono
   - source: "@quartz-themes/core"
     enabled: true
     options:
       theme: things
       mode: both
-  - source: "@quartz-community/remove-draft"
-    enabled: true
   - source: "@quartz-community/explicit-publish"
     enabled: false
   - source: "@quartz-community/alias-redirects"
     enabled: true
-  - source: "@quartz-community/content-index"
-    enabled: true
-    options:
-      enableSiteMap: true
-      enableRSS: true
   - source: "@quartz-community/favicon"
     enabled: true
   - source: "@quartz-community/og-image"
@@ -254,8 +245,6 @@ plugins:
         - aliases
       excludedProperties: []
       hidePropertiesView: true
-      delimiters: ---
-      language: yaml
     order: 5
   - source: "@quartz-community/unlisted-pages"
     enabled: true
@@ -270,7 +259,7 @@ plugins:
       outputPath: static/encryptedContentIndex.json
     order: 900
     layout:
-      position: body
+      position: afterBody
       priority: 100
       display: all
   - source: "@quartz-community/stacked-pages"
