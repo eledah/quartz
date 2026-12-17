@@ -83,6 +83,22 @@ function markFailed() {
   process.exitCode = 1
 }
 
+/** Store local plugin paths relative to the project so quartz.lock.json works in CI. */
+function toPortableLocalPath(target) {
+  const abs = path.resolve(target)
+  const rel = path.relative(process.cwd(), abs)
+  if (!rel) return "."
+  if (path.isAbsolute(rel)) return abs
+  return rel.split(path.sep).join("/")
+}
+
+/** Resolve a local path from quartz.lock.json, which may be relative or absolute. */
+function resolveLocalLockPath(entry) {
+  return path.isAbsolute(entry.resolved)
+    ? entry.resolved
+    : path.resolve(process.cwd(), entry.resolved)
+}
+
 /**
  * Turn a failed git/npm command into a short, actionable message instead of a
  * dump of the full command line.
@@ -996,7 +1012,7 @@ export async function handlePluginInstallUnified({
             )
             lockfile.plugins[name] = {
               source: entry.source,
-              resolved: url,
+              resolved: toPortableLocalPath(url),
               commit: "local",
               ...(subdir && { subdir }),
               installedAt: new Date().toISOString(),
@@ -1033,7 +1049,7 @@ export async function handlePluginInstallUnified({
           symlinkOrCopySync(resolvedPath, pluginDir)
           lockfile.plugins[name] = {
             source: entry.source,
-            resolved: resolvedPath,
+            resolved: toPortableLocalPath(resolvedPath),
             commit: "local",
             ...(subdir && { subdir }),
             installedAt: new Date().toISOString(),
@@ -1227,13 +1243,14 @@ export async function handlePluginInstallUnified({
 
       if (entry.commit === "local") {
         try {
-          if (!fs.existsSync(entry.resolved)) {
+          const targetPath = resolveLocalLockPath(entry)
+          if (!fs.existsSync(targetPath)) {
             console.log(styleText("red", `  ✗ ${name}: local path missing: ${entry.resolved}`))
             failed++
             continue
           }
           fs.mkdirSync(path.dirname(pluginDir), { recursive: true })
-          symlinkOrCopySync(entry.resolved, pluginDir)
+          symlinkOrCopySync(targetPath, pluginDir)
           console.log(styleText("green", `✓ ${name} restored (local symlink)`))
           restoredPlugins.push({ name, pluginDir })
           installed++
@@ -1531,9 +1548,13 @@ export async function handlePluginInstallUnified({
 
     if (entry.commit === "local") {
       try {
+        const targetPath = resolveLocalLockPath(entry)
         if (fs.existsSync(pluginDir)) {
           const stat = fs.lstatSync(pluginDir)
-          if (stat.isSymbolicLink() && fs.readlinkSync(pluginDir) === entry.resolved) {
+          if (
+            stat.isSymbolicLink() &&
+            path.resolve(path.dirname(pluginDir), fs.readlinkSync(pluginDir)) === targetPath
+          ) {
             console.log(styleText("gray", `  ✓ ${name} (local) already linked`))
             installed++
             continue
@@ -1541,13 +1562,13 @@ export async function handlePluginInstallUnified({
           if (stat.isSymbolicLink()) fs.unlinkSync(pluginDir)
           else fs.rmSync(pluginDir, { recursive: true })
         }
-        if (!fs.existsSync(entry.resolved)) {
+        if (!fs.existsSync(targetPath)) {
           console.log(styleText("red", `  ✗ ${name}: local path missing: ${entry.resolved}`))
           failed++
           continue
         }
         fs.mkdirSync(path.dirname(pluginDir), { recursive: true })
-        symlinkOrCopySync(entry.resolved, pluginDir)
+        symlinkOrCopySync(targetPath, pluginDir)
         console.log(styleText("green", `  ✓ ${name} (local) linked`))
         pluginsToBuild.push({ name, pluginDir })
         installed++
@@ -1870,7 +1891,7 @@ export async function handlePluginAdd(
         if (!lockfile.plugins[name]) {
           lockfile.plugins[name] = {
             source,
-            resolved: local ? path.resolve(url) : url,
+            resolved: local ? toPortableLocalPath(url) : url,
             commit: local ? "local" : getGitCommit(pluginDir),
             ...(ref && { ref }),
             ...(subdir && { subdir }),
@@ -1900,7 +1921,7 @@ export async function handlePluginAdd(
         symlinkOrCopySync(resolvedPath, pluginDir)
         lockfile.plugins[name] = {
           source,
-          resolved: resolvedPath,
+          resolved: toPortableLocalPath(resolvedPath),
           commit: "local",
           ...(subdir && { subdir }),
           installedAt: new Date().toISOString(),

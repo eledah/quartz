@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "plugins": {
+    "bidi-text": {
+      "source": "./plugins/bidi-text",
+      "resolved": "plugins/bidi-text",
+      "commit": "local",
+      "installedAt": "2026-12-17T18:59:32.464Z"
+    }
+  }
+}

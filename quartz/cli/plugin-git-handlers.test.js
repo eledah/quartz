@@ -407,6 +407,8 @@ describe("plugin commands with --config elsewhere", () => {
     assert.strictEqual(result.status, 0, result.stdout + result.stderr)
     const lock = JSON.parse(fs.readFileSync(path.join(site, "quartz.lock.json"), "utf-8"))
     assert.strictEqual(lock.plugins["my-plugin"]?.commit, "local")
+    assert.ok(!path.isAbsolute(lock.plugins["my-plugin"]?.resolved))
+    assert.strictEqual(path.resolve(quartz, lock.plugins["my-plugin"]?.resolved), plugin)
     assert.ok(!fs.existsSync(path.join(quartz, "quartz.lock.json")))
     assert.match(fs.readFileSync(path.join(site, "quartz.config.yaml"), "utf-8"), /my-plugin/)
     assert.ok(!fs.existsSync(path.join(quartz, "quartz.config.yaml")))
@@ -415,6 +417,14 @@ describe("plugin commands with --config elsewhere", () => {
 
     const list = run(quartz, ["plugin", "list", "--config", path.join(site, "quartz.config.yaml")])
     assert.match(list.stdout, /my-plugin/)
+
+    // a relative lockfile target still installs from another checkout path
+    const installed = path.join(quartz, ".quartz", "plugins", "my-plugin")
+    fs.rmSync(installed, { recursive: true, force: true })
+    const reinstall = run(quartz, ["plugin", "install", "-C", path.join(site, "quartz.config.yaml")])
+    assert.strictEqual(reinstall.status, 0, reinstall.stdout + reinstall.stderr)
+    assert.ok(fs.lstatSync(installed).isSymbolicLink())
+    assert.strictEqual(fs.realpathSync(installed), fs.realpathSync(plugin))
 
     const missing = run(quartz, ["plugin", "list", "-C", path.join(site, "nope.yaml")])
     assert.strictEqual(missing.status, 1)
