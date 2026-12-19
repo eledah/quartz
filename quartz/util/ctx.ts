@@ -1,3 +1,4 @@
+import type { IconSprite } from "./icons"
 import { QuartzConfig } from "../cfg"
 import { ProcessedContent, QuartzPluginData } from "../plugins/vfile"
 import { FileTrieNode } from "./fileTrie"
@@ -16,6 +17,8 @@ export interface Argv {
   /** `--serve`: the path the dev server serves the site under ("" or e.g. "/docs"). */
   baseDir?: string
   concurrency?: number
+  /** `--offline`: a site that works opened from disk, without a server (util/offline.ts). */
+  offline?: boolean
 }
 
 export type BuildTimeTrieData = QuartzPluginData & {
@@ -64,6 +67,8 @@ export interface BuildCtx {
   removedPages?: ReadonlyMap<string, string>
   /** Content-hashed asset filenames, populated by ComponentResources emitter */
   hashedResourceNames?: HashedResourceNames
+  /** The shared icon file and the icons in it (util/icons.ts). Populated by ComponentResources. */
+  iconSprite?: IconSprite
   /** Maps CSS content strings to their emitted hashed filenames. Populated by ComponentResources. */
   componentCssMap?: Map<string, string>
   /** Maps inline CSS/JS content to extracted external file paths. Populated by ComponentResources. */

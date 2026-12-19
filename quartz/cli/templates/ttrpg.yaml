@@ -62,7 +62,7 @@ plugins:
     enabled: true
     options:
       engine: opal
-    order: 20
+    order: 60
   - source: "@quartz-community/obsidian-flavored-markdown"
     enabled: true
     options:
@@ -287,12 +287,12 @@ layout:
     folder:
       exclude:
         - reader-mode
-      positions:
-        right: []
+        - graph
+        - backlinks
     tag:
       exclude:
         - reader-mode
-      positions:
-        right: []
+        - graph
+        - backlinks
     canvas: {}
     bases: {}

@@ -22,6 +22,7 @@ The `build` command transforms your Markdown content into a static HTML website.
 | `--remoteDevHost` |           | Hostname for the hot-reload WebSocket when not developing on localhost                   | `""` (`localhost`)  |
 | `--bundleInfo`    |           | Print an analysis of Quartz's own esbuild bundle (files and sizes) to the terminal       | `false`             |
 | `--concurrency`   | `-c`      | Number of worker threads that parse and render the content (see [[#Performance Tuning]]) | 1 per 10 files, ≤ 8 |
+| `--offline`       |           | Build a site that works opened from disk, without a server (see [[#Offline sites]])      | `false`             |
 
 ## Examples
 
@@ -88,6 +89,25 @@ npx quartz build --config ../my-vault/quartz.config.yaml -d ../my-vault/content
 - a layout report: which components each page type renders in each slot (see [[layout#Checking your layout]])
 - every link to a page that is not on the site (including links to drafts) — without `--verbose` the end-of-build summary counts them and shows a few examples
 - every file each emitter writes
+
+### Offline sites
+
+A Quartz site normally needs a web server: its links leave out `.html`, and its scripts load the search index and other pages with `fetch()`, which browsers block for files opened from disk (`file://`). With `--offline`, the site works opened straight from disk, e.g. to read on a computer without a network or to hand someone a folder:
+
+```shell
+npx quartz build --offline --output offline-site
+```
+
+Then open `offline-site/index.html` in a browser. An offline build:
+
+- links to the pages' `.html` files (`folder/index.html` for folders), also in links that scripts create (the explorer, search, the graph);
+- loads its scripts as classic scripts, and the search index with a `<script>` (`static/contentIndex.js`);
+- has no SPA navigation, link previews (popovers) or prefetching: each link loads its page;
+- draws icons inline instead of from the shared icon file;
+- bundles what pages load from the internet, so the site works without a network: Google Fonts are self-hosted, and stylesheets and scripts from a CDN (KaTeX's styles and fonts, the graph's libraries, the diagram renderer) are saved in `static/offline/`. They're downloaded at build time and kept in `.quartz-cache/offline-assets/`; one that can't be downloaded keeps loading from the internet, with a warning;
+- has no analytics.
+
+`--offline` can't be combined with `--serve`.
 
 ### In CI
 
